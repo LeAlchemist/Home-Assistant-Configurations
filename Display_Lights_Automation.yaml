@@ -1,0 +1,88 @@
+alias: Display Lights
+description: Automation to control leds in Displays based on a motion sensor trigger
+triggers:
+  - type: motion
+    device_id: #Motion Detector ID
+    entity_id: #Event ID
+    domain: binary_sensor
+    trigger: device
+conditions: []
+actions:
+  - if: #Morning to evening
+      - condition: time 
+        after: "07:00:00"
+        before: "19:00:00"
+        weekday:
+          - sun
+          - mon
+          - tue
+          - wed
+          - thu
+          - fri
+          - sat
+    then:
+      - action: light.turn_on
+        metadata: {}
+        data:
+          rgb_color:
+            - 255
+            - 255
+            - 255
+          brightness_pct: 80
+        target:
+          device_id:
+            - #LED device IDs
+    else:
+      - if: #Evening to night
+          - condition: time
+            after: "19:00:00"
+            before: "00:00:00"
+            weekday:
+              - sun
+              - mon
+              - tue
+              - wed
+              - thu
+              - fri
+              - sat
+        then:
+          - action: light.turn_on
+            metadata: {}
+            data:
+              rgb_color:
+                - 255
+                - 255
+                - 255
+              brightness_pct: 50
+            target:
+              device_id:
+                - #LED device IDs
+        else: #Night
+          - action: light.turn_on
+            metadata: {}
+            data:
+              rgb_color:
+                - 255
+                - 255
+                - 255
+              brightness_pct: 25
+            target:
+              device_id:
+                - #LED device IDs
+  - wait_for_trigger:
+      - type: no_motion
+        device_id: #Motion Detector ID
+        entity_id: #Event ID
+        domain: binary_sensor
+        for:
+          hours: 0
+          minutes: 5
+          seconds: 0
+        trigger: device
+  - action: light.turn_off
+    metadata: {}
+    data: {}
+    target:
+      device_id:
+        - #LED device IDs
+mode: single
